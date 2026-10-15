@@ -86,7 +86,7 @@
             "type": "command",
             "key": "  󱦟 OS Age ",
             "keyColor": "31",
-            "text": "birth_install=$(stat -c %W /); current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days",
+            "text": "if [ \"$(uname)\" = Darwin ]; then birth_install=$(/usr/bin/stat -f %B /var/db/.AppleSetupDone 2>/dev/null); else birth_install=$(stat -c %W / 2>/dev/null); fi; if [ \"${birth_install:-0}\" -gt 0 ] 2>/dev/null; then echo $(( ($(date +%s) - birth_install) / 86400 )) days; else echo unknown; fi",
         },
         {
             "type": "uptime",
