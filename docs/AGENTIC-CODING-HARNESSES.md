@@ -320,7 +320,7 @@ where these used to be. The frontmatter column is accurate as of the same date.
 | open-pr     | no                 | `disable-model-invocation: true`                  |
 | rebase      | yes (`$ARGUMENTS`) | `disable-model-invocation: true`                  |
 | review      | no                 | `allowed-tools`                                   |
-| ship        | yes (`$ARGUMENTS`) | `argument-hint`, `disable-model-invocation: true` |
+| ship-it     | yes (`$ARGUMENTS`) | `argument-hint`, `disable-model-invocation: true` |
 | workmux     | no                 | `disable-model-invocation: true`                  |
 | worktree    | yes (`$ARGUMENTS`) | `disable-model-invocation: true`                  |
 
@@ -577,6 +577,16 @@ Canonical tree of `~/.dotfiles/` after the alignment migration. **R** = real fil
 4. Run `cd ~/.dotfiles && stow --restow Agents Claude` to wire `$HOME` symlinks.
 5. Verify all 4 harnesses see the skill: `ls ~/.agents/skills/<name>/SKILL.md` and `ls -L ~/.claude/skills/<name>/SKILL.md`.
 
+### Rename a skill
+
+Claude Code skips a custom skill whose name matches one of its built-in commands and says so at startup ("Not loaded: a custom `/ship`. Rename it, then restart."). Rename the skill rather than the call sites only.
+
+1. Find every caller of the old name first: `grep -rn '/<old>' ~/.dotfiles/Agents ~/.dotfiles/Claude ~/.dotfiles/docs` and the project repos. Other skills can delegate to it.
+2. Move the canonical folder: `mv ~/.dotfiles/Agents/.agents/skills/<old> ~/.dotfiles/Agents/.agents/skills/<new>`, and set `name: <new>` in its SKILL.md.
+3. Replace the Claude Code link: `cd ~/.dotfiles && rm Claude/.claude/skills/<old> && ln -s ../../../Agents/.agents/skills/<new> Claude/.claude/skills/<new>`.
+4. Run `cd ~/.dotfiles && stow --restow Agents Claude`, then check that `ls -L ~/.agents/skills/<new>/SKILL.md ~/.claude/skills/<new>/SKILL.md` resolves and that no `<old>` link is left in `~/.agents/skills/` or `~/.claude/skills/`.
+5. Update the callers from step 1 and the tables in this runbook, then restart running sessions so they load the new name.
+
 ### Keep a private skill in its own repo
 
 For a skill whose content should stay out of this public repo.
@@ -765,7 +775,7 @@ Per-harness diagnostic flow:
 3. Codex: launch `codex` in any directory, confirm session-start instructions match. For repos near the 32 KiB cap, watch for missing trailing content: Codex keeps the first bytes of an oversized project AGENTS.md and logs a warning.
 4. OpenCode: launch `opencode`, check session-start.
 5. Pi: launch `pi`, ask about agentic environment to confirm `agentic-coding-harnesses` skill triggers.
-6. Slash invocation: in Claude, try `/ship` or `/catchup` — should resolve to canonical skill.
+6. Slash invocation: in Claude, try `/ship-it` or `/catchup` — should resolve to canonical skill.
 7. Path-conditional: edit a `.py` file in any project — Claude should auto-load `python` rule (it's a `paths:`-frontmatter symlink to the canonical skill).
 
 ## 17. Cap & Adherence Cheatsheet

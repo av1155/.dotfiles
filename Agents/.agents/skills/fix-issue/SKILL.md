@@ -206,7 +206,7 @@ Every fix gets tests. At minimum:
 
 ### 3c. Run quality gates
 
-Discover and run whatever quality checks this project has (same discovery pattern as `/ship` Step 3a):
+Discover and run whatever quality checks this project has (same discovery pattern as `/ship-it` Step 3a):
 
 - Project slash commands named review, check, lint, test
 - Package manager scripts (lint, typecheck, test, build)
@@ -220,16 +220,16 @@ If a gate fails, apply operating principle 4: stop and read the output carefully
 
 ## Phase 4: Ship
 
-### 4a. If `/ship` skill is available
+### 4a. If `/ship-it` skill is available
 
 Invoke it:
 ```
-/ship <issue-number>
+/ship-it <issue-number>
 ```
 
 This handles staging, committing, pushing, PR creation, CI, and merge.
 
-### 4b. If `/ship` is not available
+### 4b. If `/ship-it` is not available
 
 Do it manually:
 

@@ -1,5 +1,5 @@
 ---
-name: ship
+name: ship-it
 description: Stage, commit, push, create PR, wait for CI, merge, and clean up. Fully automatic end-to-end shipping workflow that detects current state and picks up from wherever the process left off. Use when shipping changes, merging, creating a PR, pushing code, or when the user says ship it, merge it, send it, land it, push this, create a PR, open a PR.
 argument-hint: "[issue number or description]"
 disable-model-invocation: true
