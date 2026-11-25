@@ -174,22 +174,26 @@
   },
   "outputStyle": "Default",
   "effortLevel": "high",
-  "voice": {
-    "enabled": true,
-    "mode": "hold"
-  },
-  "autoDreamEnabled": true,
-  "skipWorkflowUsageWarning": true,
-  "remoteControlAtStartup": true,
-  "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true,
-  "voiceEnabled": true,
   "modelSettings": {
     "claude-fable-5-1": {
       "effortLevel": "xhigh"
     },
     "claude-opus-5-5": {
       "effortLevel": "xhigh"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "xhigh"
     }
-  }
+  },
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "autoDreamEnabled": true,
+  "skipWorkflowUsageWarning": true,
+  "idleCompaction": false,
+  "remoteControlAtStartup": true,
+  "agentPushNotifEnabled": true,
+  "skipAutoPermissionPrompt": true,
+  "voiceEnabled": true
 }
