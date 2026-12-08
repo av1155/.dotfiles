@@ -80,7 +80,7 @@ Then look for the plan the project is currently executing:
 ls docs/implementation-plans/ docs/plans/ ROADMAP.md PLAN.md 2>/dev/null
 ```
 
-If a plan directory holds several files, the progress file or the most recently modified plan usually names the active one. A plan typically carries an ordered queue of work with items marked done; the first unmarked item is the real next step, and it beats anything inferred from a branch name. Report which plan is active and where its queue stands, since a project with several plans normally has exactly one in flight.
+If a plan directory holds several files, the progress file or the most recently modified plan usually names the active one. A plan typically carries an ordered queue of work with items marked done; the item its selection rule picks (with no rule, the first unmarked item) is the real next step, and it beats anything inferred from a branch name. Report each plan the progress index names as live and where its queue stands.
 
 ## 6. Project Slash Commands
 

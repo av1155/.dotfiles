@@ -21,8 +21,9 @@ so they never run this skill or `bl`.
 
 ## 1. Resolve the work
 
-- A progress file: take the first wave not marked done. A planning note: follow the
-  named session section, after its shared rules. Otherwise the named issue or request.
+- A progress file: take the wave its selection rule picks; with no rule, the first wave
+  not marked done. A planning note: follow the named session section, after its shared
+  rules. Otherwise the named issue or request.
 - Read the issue with all its comments (a later comment overrides the description), the
   plan sections it names, the code it touches, and the context sources the profile or
   the prompt names. When sources disagree, the newest dated one wins.

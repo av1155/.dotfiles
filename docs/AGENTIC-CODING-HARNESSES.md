@@ -976,6 +976,18 @@ harnesses.
 
 ## 18. Modification Ledger
 
+### 2026-12-08: end-to-end and catchup follow a progress file's selection rule
+
+`end-to-end` step 1 now takes the wave a progress file's selection rule picks, and falls
+back to the first wave not marked done only when the file has no rule. `catchup` reads a
+plan's next step the same way and reports every plan the progress index names as live.
+
+Why: invest-platform's progress files skip rows that wait on a person, another plan or a
+hosted step, and its router names two live plans. The literal "first wave not marked done"
+sent wave sessions to a gated row.
+
+To re-apply if overwritten: the one sentence in each skill.
+
 ### 2026-10-30: where Claude Code settings go
 
 Section 9 gained a Claude Code subsection on its settings files: scopes, git status, how
