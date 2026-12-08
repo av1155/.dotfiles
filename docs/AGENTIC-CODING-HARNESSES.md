@@ -344,7 +344,7 @@ Per-item mapping with origin classification and bucket assignment, documented du
 | to-prd/SKILL.md                             | Matt Pocock                           | C                                    | Stay as-is                                                                                                                                                                                |
 | triage/SKILL.md                             | Matt Pocock                           | C                                    | Stay as-is                                                                                                                                                                                |
 | zoom-out/SKILL.md                           | Matt Pocock                           | C (`disable-model-invocation: true`) | Stay as-is                                                                                                                                                                                |
-| playwright-cli/SKILL.md                     | Matt Pocock-flavored / infrastructure | C                                    | Stay; `allowed-tools` inert outside Claude. No path constraints — description-triggered                                                                                                   |
+| playwright-cli/SKILL.md                     | Playwright CLI (`@playwright/cli`)    | C                                    | Verbatim from `@playwright/cli` 0.1.17, synced 2026-12-08 (procedure in section 16); `allowed-tools` inert outside Claude; description-triggered                                          |
 | agentic-coding-harnesses/SKILL.md (Stage 1) | user-authored discovery               | C                                    | Stay; description-triggered when env modifications discussed                                                                                                                              |
 | find-docs/SKILL.md                          | Upstash Context7                      | C                                    | Added 2026-05-10; verbatim from `upstash/context7` commit `78b98266954d35da8aa93ad40c67df33a3ff4443`; replaces unmanaged live Claude copy and restores universal availability             |
 | firecrawl-cli/SKILL.md                      | Firecrawl CLI                         | C                                    | Added 2026-05-10 from `firecrawl/cli` commit `efeb34d3fbe936d631e17ab55c19f096fb3ef189`; frontmatter name changed to `firecrawl-cli` to match directory; skill-symlinked for Claude       |
@@ -675,6 +675,39 @@ For a skill whose content should stay out of this public repo.
     - Merge → manually reconcile, commit with rationale.
 3. **Add ledger entry** documenting the conflict resolution.
 
+### Sync the playwright-cli skill with the installed CLI
+
+On every command except `install`, `playwright-cli` compares `SKILL.md` in
+`./.claude/skills/playwright-cli/` and `./.agents/skills/playwright-cli/` with the copy
+bundled in the CLI, and prints "does not match the tool version" when they differ. From
+`~` both paths resolve to the canonical copy, so after a CLI upgrade the box appears there
+until the skill is synced. Keep `SKILL.md` verbatim: a local edit makes the box permanent.
+
+1. Copy the shipped skill over the canonical one:
+   `cp -R "$(pnpm ls -g --parseable @playwright/cli | tail -1)/skills/playwright-cli/." ~/.dotfiles/Agents/.agents/skills/playwright-cli/`.
+2. `diff -r` the two folders, and `git rm` each file only the canonical copy still has.
+3. Verify: `diff -r` prints nothing, and `cd ~ && playwright-cli --version` prints no box.
+4. Commit, with a section 18 entry when upstream dropped or renamed a file.
+
+Skip `playwright-cli install --skills`. It writes `.claude/skills/playwright-cli` and
+`.playwright/` under the current directory, and from `~` that path is the Stow link.
+
+### Keep pnpm from linking package skills
+
+Since pnpm 12.11, a global install can link the agent skills a package ships into skill
+folders under `~`. Those links skip the canonical pool, point into the pnpm store and can
+duplicate a tracked skill under a `pnpm-<package>-<skill>` name. This setup turns them off
+with `skills.dirs: []` under `globalPackagesConfig` in
+`~/Library/Preferences/pnpm/config.yaml`. Selecting no folders at pnpm's prompt leaves
+linking on, because pnpm falls back to the folders it detects.
+
+1. If `pnpm up -g` or `pnpm add -g` asks to approve skills, the list is no longer empty:
+   set it back to `[]`.
+2. Clean up links that already exist: `ls -d ~/.*/skills/pnpm-*` finds them. Remove each
+   link and the `.gitignore` pnpm wrote beside it, then `rmdir` the folders pnpm created.
+3. To use a skill a package ships, import it into the canonical pool ("Add a new skill",
+   or the playwright-cli sync above).
+
 ### Fix "[claude-notifications] Installation of vX failed"
 
 The claude-notifications-go hook downloads its binary on the first hook run of a new plugin version and prints that line when `bin/install.sh` exits non-zero. The hook discards the installer's output, so the reason is only visible on a manual run.
@@ -975,6 +1008,28 @@ The global file has no cap of its own, but every line of it costs attention in a
 harnesses.
 
 ## 18. Modification Ledger
+
+### 2026-12-08: pnpm skill links removed, playwright-cli synced to 0.1.17
+
+`pnpm up -g` on pnpm 12.26 asked to approve the agent skill `@playwright/cli` ships, then
+linked it as `pnpm-@playwright+cli-playwright-cli` into seven skill folders under `~`
+(`.agent`, `.agents`, `.claude`, `.codex`, `.cursor`, `.gemini`, `.github`), wrote a
+`.gitignore` beside each link and created `~/.agent`, `~/.gemini`, `~/.github` and
+`~/.cursor/skills`. Its frontmatter name, `playwright-cli`, duplicated the tracked skill,
+and Claude Code listed both. The links, the `.gitignore` files and the new folders are
+removed, and `globalPackagesConfig.skills.dirs` is now `[]`. Section 16 has both
+procedures.
+
+`playwright-cli` is now a verbatim copy of the skill `@playwright/cli` 0.1.17 ships.
+Upstream folded `references/spec-driven-testing.md` into `references/test-generation.md`
+(microsoft/playwright commit `1cc3b5c65c`), so that file is gone. The
+`pnpm add -g @playwright/cli@latest` install line from `056f773` is dropped: the CLI warns
+on every command run from `~` while `SKILL.md` differs from its bundled copy.
+
+Why: one tracked copy per skill, matching the installed CLI.
+
+To re-apply if overwritten: set `skills.dirs: []` again. To bring back the pnpm install
+line, edit the install block in `SKILL.md` and accept the warning from `~`.
 
 ### 2026-12-08: end-to-end and catchup follow a progress file's selection rule
 
