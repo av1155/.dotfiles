@@ -542,6 +542,8 @@ Per Q4. Live as real directories at `~/.agents/skills/` and `~/.claude/skills/`,
 
 These are not modified by alignment work. Stage 3 fixes the 2 description blockers in-place but does not bring them under version control.
 
+None of these remain untracked. The 2026-05-07 cleanup deleted them from `~/.agents/skills/` and brought `doc-coauthoring` and `webapp-testing` back under version control; the last `~/.claude/skills/` links to the rest were removed on 2026-12-08 (section 18).
+
 ## 15. File Layout
 
 Canonical tree of `~/.dotfiles/` after the alignment migration. **R** = real file, **S→** = committed symlink with target. Stow installs each top-level dir into `$HOME` matching its inner path structure.
@@ -1008,6 +1010,16 @@ The global file has no cap of its own, but every line of it costs attention in a
 harnesses.
 
 ## 18. Modification Ledger
+
+### 2026-12-08: dangling Claude links to the May cleanup's skills removed
+
+The 2026-05-07 cleanup deleted 14 untracked skills from `~/.agents/skills/` but left
+absolute links to 11 of them in `~/.claude/skills/`: `deploy-to-vercel`, `find-skills`,
+`frontend-design`, `supabase`, `supabase-postgres-best-practices`,
+`vercel-cli-with-tokens`, `vercel-composition-patterns`, `vercel-react-best-practices`,
+`vercel-react-native-skills`, `vercel-react-view-transitions` and `web-design-guidelines`.
+They pointed at nothing, so no harness could load them. All 11 are removed, and section
+14.5 notes that none of its skills remain untracked.
 
 ### 2026-12-08: pnpm skill links removed, playwright-cli synced to 0.1.17
 
