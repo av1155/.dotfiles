@@ -653,6 +653,15 @@ For a skill whose content should stay out of this public repo.
 3. Keep it out of `Agents/` and `Claude/` here.
 4. Verify: `ls -L ~/.agents/skills/<name>/SKILL.md ~/.claude/skills/<name>/SKILL.md`.
 
+### Keep a private rule in its own repo
+
+For a Claude Code rule whose content should stay out of this public repo.
+
+1. Put the rule in the private repo at `<repo>/.claude/rules/<name>.md`, where it also loads as a project rule for sessions started in that repo.
+2. Link it into the user-level rules folder, outside Stow: `ln -sfn <absolute path to the rule> ~/.claude/rules/<repo-prefix>-<name>.md`. `~/.claude/rules/` is a real folder holding Stow's file links, so the new link stays out of this repo.
+3. Keep it out of `Claude/.claude/rules/` here. A rule with no `paths:` loads in every session of every project, so keep it to a few lines.
+4. Verify: `ls -L ~/.claude/rules/<repo-prefix>-<name>.md` resolves, and `git -C ~/.dotfiles status --short` shows nothing new.
+
 ### Modify an imported skill (Matt Pocock or installer-managed)
 
 1. Edit the file directly under `~/.dotfiles/Agents/.agents/skills/<name>/SKILL.md`.
