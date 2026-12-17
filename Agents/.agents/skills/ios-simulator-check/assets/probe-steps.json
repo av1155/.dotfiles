@@ -1,0 +1,11 @@
+[
+  { "wait": "document.readyState === 'complete'" },
+  { "viewport": true },
+  { "tap": "document.getElementById('go')" },
+  { "measure": "document.getElementById('out').textContent" },
+  { "measure": "[...document.querySelectorAll('button')].find((b) => { return b.id === 'go'; }).textContent" },
+  { "tap": "document.getElementById('field')" },
+  { "sleep": 1500 },
+  { "viewport": true },
+  { "shot": "probe" }
+]

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>sim-check probe</title>
+<style>
+body{margin:0;font:16px system-ui;padding:16px 16px 120px}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#eef;border-top:1px solid #99c;display:flex;gap:8px}
+#bar input{flex:1;font-size:16px;padding:10px}
+#out{white-space:pre-wrap}
+</style></head>
+<body><h1>sim-check probe</h1><p id="out">tap count: 0</p>
+<div id="bar"><input id="field" placeholder="Type here"><button id="go" type="button">Tap me</button></div>
+<script>let n=0;document.getElementById("go").addEventListener("click",()=>{n+=1;document.getElementById("out").textContent="tap count: "+n;});</script>
+</body></html>

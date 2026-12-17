@@ -355,6 +355,7 @@ Per-item mapping with origin classification and bucket assignment, documented du
 | refine/SKILL.md                             | user-authored                         | C                                    | Added 2026-10-02 with scripts `refine` and `refine_core.py`, tests, and lens agents in `Claude/.claude/agents/`                                                                           |
 | build-loop/SKILL.md                         | user-authored                         | C                                    | Added 2026-10-02, extracted from the invest-platform and wedding-site build loops; script `bl`, tests                                                                                     |
 | end-to-end/SKILL.md                         | user-authored                         | C                                    | Added 2026-10-02: session lifecycle (workspace, plan and stop, ship, housekeeping, multi-session)                                                                                         |
+| ios-simulator-check/SKILL.md                | user-authored                         | C                                    | Added 2026-12-17: Safari on a throwaway iPhone in the iOS Simulator; scripts `sim` and `sim-driver.mjs`, probe assets; listed in AGENTS.md's frequently relevant skills                     |
 
 #### Skills currently in `.dotfiles/Claude/.claude/skills/` (16 personal-workflow)
 
@@ -1019,6 +1020,14 @@ The global file has no cap of its own, but every line of it costs attention in a
 harnesses.
 
 ## 18. Modification Ledger
+
+### 2026-12-17: ios-simulator-check skill added
+
+A portable skill for checking web pages in Safari on an iPhone in the iOS Simulator, written
+from a session that measured it on iOS 18.4 and 26.3.1: throwaway devices with the hardware
+keyboard off, safaridriver touch taps and measurements, real taps through computer use, and
+cleanup that deletes only its own devices. Linked for Claude Code, re-stowed, and listed in
+AGENTS.md so every project's phone-visible changes reach it.
 
 ### 2026-12-08: dangling Claude links to the May cleanup's skills removed
 

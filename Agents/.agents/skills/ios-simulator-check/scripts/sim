@@ -1,0 +1,227 @@
+#!/usr/bin/env bash
+set -euo pipefail
+#
+# sim: set up, drive and clean up throwaway iPhones in the iOS Simulator for
+# checking a web page in Safari.
+#
+# Usage:
+#   sim runtimes                         iOS runtimes and the iPhones the newest one runs
+#   sim create [device type] [runtime]   new throwaway device (default: the newest
+#                                        runtime's first iPhone); prints its UDID
+#   sim keyboard-off <udid>              on-screen keyboard instead of the Mac's
+#                                        (Simulator must be quit)
+#   sim boot <udid>                      boot it and show it in Simulator
+#   sim open <udid> <url>                open the URL in the device's Safari
+#   sim shot <udid> <file.png>           screenshot of the whole device screen
+#   sim driver-start <port>              start safaridriver on a free port
+#   sim driver-stop                      stop the safaridriver this script started
+#   sim cleanup <udid>                   shut down and delete the device; once no
+#                                        sim-check device is left booted, quit
+#                                        Simulator if `sim boot` started it and
+#                                        drop the keyboard preferences it set
+#
+# Only devices this script created (named "sim-check ...") can be deleted.
+# State (what it started and set) lives in ${SIM_STATE:-$TMPDIR/sim-check}.
+#
+# Exit codes: 0 done, 1 failure, 2 usage error.
+
+STATE="${SIM_STATE:-${TMPDIR:-/tmp}/sim-check}"
+PREFS_DOMAIN="com.apple.iphonesimulator"
+NAME_PREFIX="sim-check"
+
+# Which runtimes count and which iPhones they run, shared so `sim runtimes`
+# shows exactly what `sim create` picks from.
+IOS_PY='
+import json, os, sys
+def ios_runtimes(data):
+    return [r for r in data["runtimes"] if r.get("platform") == "iOS" and r["isAvailable"]]
+def iphones(runtime):
+    return [t for t in runtime.get("supportedDeviceTypes", []) if t.get("productFamily") == "iPhone"]
+'
+
+die() { echo "sim: $*" >&2; exit 1; }
+usage() { awk 'NR < 4 { next } /^#/ { print; next } { exit }' "$0" >&2; exit 2; }
+
+json() { python3 -I -c "$IOS_PY$1"; }
+
+simulator_pid() { pgrep -x Simulator || true; }
+simulator_gone() { [[ -z "$(simulator_pid)" ]]; }
+listening() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
+
+# Tries a check every half second for ten seconds.
+poll() {
+    for _ in $(seq 1 20); do
+        "$@" && return 0
+        sleep 0.5
+    done
+    return 1
+}
+
+device_name() {
+    xcrun simctl list -j devices | UDID="$1" json '
+for devices in json.load(sys.stdin)["devices"].values():
+    for d in devices:
+        if d["udid"] == os.environ["UDID"]:
+            print(d["name"])'
+}
+
+booted_own_devices() {
+    xcrun simctl list -j devices booted | PREFIX="$NAME_PREFIX " json '
+for devices in json.load(sys.stdin)["devices"].values():
+    for d in devices:
+        if d["name"].startswith(os.environ["PREFIX"]):
+            print(d["udid"])'
+}
+
+cmd_runtimes() {
+    xcrun simctl list runtimes
+    echo
+    echo "iPhones the newest iOS runtime runs (newest first):"
+    xcrun simctl list runtimes -j | json '
+ios = ios_runtimes(json.load(sys.stdin))
+for t in iphones(ios[-1]) if ios else []:
+    print("  " + t["name"])'
+}
+
+cmd_create() {
+    local type="${1:-}" runtime="${2:-}" picked type_id runtime_id label
+    picked="$(xcrun simctl list runtimes -j | TYPE="$type" RUNTIME="$runtime" json '
+ios = ios_runtimes(json.load(sys.stdin))
+want = os.environ["RUNTIME"]
+runtime = next((r for r in ios if want in (r["identifier"], r["version"], r["name"])), None) if want else (ios[-1] if ios else None)
+if runtime is None:
+    sys.exit("no iOS runtime" + (" matching " + want if want else "") + "; see: sim runtimes")
+phones = iphones(runtime)
+want_type = os.environ["TYPE"]
+device = next((t for t in phones if want_type in (t["name"], t["identifier"])), None) if want_type else (phones[0] if phones else None)
+if device is None:
+    sys.exit(runtime["name"] + " runs no iPhone named " + repr(want_type) + "; see: sim runtimes")
+print(device["identifier"], runtime["identifier"], device["name"] + " iOS " + runtime["version"], sep="\t")')"
+    IFS=$'\t' read -r type_id runtime_id label <<<"$picked"
+    xcrun simctl create "$NAME_PREFIX $label" "$type_id" "$runtime_id"
+    echo "sim: created \"$NAME_PREFIX $label\"" >&2
+}
+
+cmd_keyboard_off() {
+    local udid="${1:?udid}"
+    simulator_gone || die "quit Simulator first: it rewrites its preferences on quit"
+    /bin/mkdir -p "$STATE"
+    defaults write "$PREFS_DOMAIN" DevicePreferences -dict-add "$udid" \
+        '<dict><key>ConnectHardwareKeyboard</key><false/></dict>'
+    echo "$udid" >>"$STATE/keyboard-prefs"
+    echo "sim: hardware keyboard off for $udid" >&2
+}
+
+cmd_boot() {
+    local udid="${1:?udid}"
+    /bin/mkdir -p "$STATE"
+    if simulator_gone; then
+        touch "$STATE/simulator-started"
+    fi
+    xcrun simctl bootstatus "$udid" -b >/dev/null
+    # Without this, Simulator shows (and boots) the device it showed last.
+    open -a Simulator --args -CurrentDeviceUDID "$udid"
+    echo "sim: booted $udid" >&2
+}
+
+cmd_open() {
+    local udid="${1:?udid}" url="${2:?url}"
+    xcrun simctl openurl "$udid" "$url"
+}
+
+cmd_shot() {
+    local udid="${1:?udid}" file="${2:?file.png}"
+    xcrun simctl io "$udid" screenshot "$file" >/dev/null
+    echo "$file"
+}
+
+driver_up() { kill -0 "$1" 2>/dev/null && listening "$2"; }
+
+cmd_driver_start() {
+    local port="${1:?port}" pid
+    /bin/mkdir -p "$STATE"
+    listening "$port" && die "port $port is in use; pick another"
+    safaridriver -p "$port" >"$STATE/safaridriver.log" 2>&1 &
+    pid=$!
+    echo "$pid" >"$STATE/safaridriver.pid"
+    if poll driver_up "$pid" "$port"; then
+        echo "sim: safaridriver on $port (pid $pid)" >&2
+        return 0
+    fi
+    die "safaridriver did not listen on $port; see $STATE/safaridriver.log"
+}
+
+cmd_driver_stop() {
+    local pid_file="$STATE/safaridriver.pid" pid
+    [[ -f "$pid_file" ]] || { echo "sim: no safaridriver started here" >&2; return 0; }
+    pid="$(cat "$pid_file")"
+    # Already gone is fine.
+    kill "$pid" 2>/dev/null || true
+    rm -f "$pid_file"
+    echo "sim: stopped safaridriver (pid $pid)" >&2
+}
+
+# cfprefsd caches the plist, so edit a copy and import it rather than the file.
+remove_keyboard_prefs() {
+    local list="$STATE/keyboard-prefs" dir udid changed=0
+    [[ -s "$list" ]] || return 0
+    dir="$(mktemp -d -t sim-prefs)"
+    defaults export "$PREFS_DOMAIN" "$dir/prefs.plist"
+    while read -r udid; do
+        if /usr/libexec/PlistBuddy -c "Print :DevicePreferences:$udid" "$dir/prefs.plist" >/dev/null 2>&1; then
+            /usr/libexec/PlistBuddy -c "Delete :DevicePreferences:$udid" "$dir/prefs.plist"
+            changed=1
+        fi
+    done <"$list"
+    if [[ "$changed" == 1 ]]; then
+        defaults import "$PREFS_DOMAIN" "$dir/prefs.plist"
+    fi
+    rm -rf "$dir" "$list"
+}
+
+cmd_cleanup() {
+    local udid="${1:?udid}" name
+    name="$(device_name "$udid")"
+    [[ -n "$name" ]] || die "no device $udid"
+    [[ "$name" == "$NAME_PREFIX "* ]] || die "\"$name\" was not created by sim create; leaving it alone"
+    # Shut down already is fine.
+    xcrun simctl shutdown "$udid" 2>/dev/null || true
+    xcrun simctl delete "$udid"
+    echo "sim: deleted \"$name\"" >&2
+    if [[ -n "$(booted_own_devices)" ]]; then
+        echo "sim: another sim-check device is still booted; Simulator and the keyboard preferences stay until its cleanup" >&2
+        return 0
+    fi
+    if [[ -f "$STATE/simulator-started" ]]; then
+        local pid
+        pid="$(simulator_pid)"
+        if [[ -n "$pid" ]]; then
+            kill "$pid"
+            # A slow quit only delays the preference cleanup below.
+            poll simulator_gone || true
+        fi
+        rm -f "$STATE/simulator-started"
+    fi
+    if simulator_gone; then
+        remove_keyboard_prefs
+    else
+        echo "sim: Simulator was already running before sim boot; its keyboard entries stay (harmless) and are listed in $STATE/keyboard-prefs" >&2
+    fi
+}
+
+[[ $# -ge 1 ]] || usage
+command="$1"
+shift
+case "$command" in
+    runtimes) cmd_runtimes ;;
+    create) cmd_create "$@" ;;
+    keyboard-off) cmd_keyboard_off "$@" ;;
+    boot) cmd_boot "$@" ;;
+    open) cmd_open "$@" ;;
+    shot) cmd_shot "$@" ;;
+    driver-start) cmd_driver_start "$@" ;;
+    driver-stop) cmd_driver_stop ;;
+    cleanup) cmd_cleanup "$@" ;;
+    -h | --help | help) usage ;;
+    *) echo "sim: unknown command $command" >&2; usage ;;
+esac

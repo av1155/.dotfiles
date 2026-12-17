@@ -73,6 +73,7 @@ Frequently relevant global skills:
 - `scalability`: database queries, API endpoints, queues, caches, migrations, backend performance
 - `frontend-design-global`: distinctive, production-grade UI for components, pages, dashboards
 - `playwright-cli`: browser automation, Playwright tests, debugging, screenshots
+- `ios-simulator-check`: Safari on an iPhone in the iOS Simulator, for any change a phone visitor sees
 - `agentic-coding-harnesses`: skills, rules, AGENTS.md, plugins, MCP, harness wiring
 - `skill-creator-global`: cross-harness skill creation
 
