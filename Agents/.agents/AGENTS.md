@@ -84,6 +84,8 @@ When training data may be stale or wrong, fetch from the source:
 - `ctx7` CLI and `find-docs` skill: library, framework, SDK, API, CLI, or cloud docs (Next.js, React, Prisma, AWS, etc.). Use even for well-known libraries.
 - Web fetch: when the URL is already known (user-provided or from a prior search). Read release notes, changelogs, GitHub issues/PRs, RFCs, specific blog posts.
 - Web search: when no URL is known. Find sources for unfamiliar error messages, current best practices, library maintenance or deprecation status, comparing approaches.
+- Blocked, failed or cut-off fetch: open the page in a real browser and read it there. In
+  Claude Code that is Claude in Chrome. Stop at a CAPTCHA, a login or a denied permission.
 
 ## Subagents
 
