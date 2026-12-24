@@ -146,7 +146,7 @@ User's currently enabled Claude Code plugins (per `~/.claude/plugins/installed_p
 | OpenCode    | `mcp:` key in `~/.config/opencode/opencode.jsonc` or project `opencode.jsonc`                                                                                           | ✓           |
 | Pi          | Native config in `~/.pi/agent/mcp.json` and `.pi/mcp.json`. The installed `pi-mcp-adapter` replaces built-in MCP in sessions, imports those native files, and also reads shared `.mcp.json` / `~/.config/mcp/mcp.json` files | built in; adapter active |
 
-User's global MCP servers: `context-mode` is enabled across Claude Code, Codex, OpenCode, and Pi via each harness's native config method. `magic` (21st.dev) and `stitch` (Google Stitch) are configured for Codex/OpenCode and disabled by default; enable per-need.
+User's global MCP servers: `context-mode` is enabled across Codex, OpenCode, and Pi (removed from Claude Code on 2026-12-23) via each harness's native config method. `magic` (21st.dev) and `stitch` (Google Stitch) are configured for Codex/OpenCode and disabled by default; enable per-need.
 
 Per-project MCP examples:
 
